@@ -16,6 +16,26 @@ class TestKierros(unittest.TestCase):
         for _ in range(tokan_voittoja):
             self.peli.kirjaa_kierros("s", "k", self.tuomari)
 
+    def test_kaikki_siirtoparit(self):
+        siirtoparit = (
+            ("k", "k", "tasapeli"),
+            ("k", "p", "toka"),
+            ("k", "s", "eka"),
+            ("p", "k", "eka"),
+            ("p", "p", "tasapeli"),
+            ("p", "s", "toka"),
+            ("s", "k", "toka"),
+            ("s", "p", "eka"),
+            ("s", "s", "tasapeli"),
+        )
+
+        for ekan_siirto, tokan_siirto, odotettu_tulos in siirtoparit:
+            with self.subTest(eka=ekan_siirto, toka=tokan_siirto):
+                tuomari = Tuomari()
+                tulos = self.peli.kirjaa_kierros(ekan_siirto, tokan_siirto, tuomari)
+
+                self.assertEqual(tulos, odotettu_tulos)
+
     def test_eka_pelaaja_voittaa(self):
         tulos = self.peli.kirjaa_kierros("k", "s", self.tuomari)
 

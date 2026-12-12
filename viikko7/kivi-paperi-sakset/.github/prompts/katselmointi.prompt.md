@@ -1,8 +1,8 @@
 ---
-description: 'Katselmoi koodi projektin periaatteiden mukaan'
-agent: 'ask'
+description: 'Katselmoi kivi-paperi-sakset koodi projektin periaatteiden mukaan'
+agent: 'agent'
 ---
-Katselmoi projektin koodi ja raportoi löydökset listana:
+Katselmoi projektin kivi-paperi-sakset koodi ja raportoi löydökset listana:
 
 - toisteisuus ja turhat riippuvuudet
 - testien kattavuus ja laatu
