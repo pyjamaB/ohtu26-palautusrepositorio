@@ -105,6 +105,7 @@
                             {% elif peli.voittaja == 'eka' %}Sinä voitit ottelun
                             {% else %}Vastustaja voitti ottelun{% endif %}
                         </strong>
+                        <span>Aloita uusi peli jatkaaksesi</span>
                     </div>
                 {% else %}
                     <form action="{{ url_for('pelaa_kierros') }}" method="post" class="round-form">
