@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f5f1">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="wordmark" href="{{ url_for('index') }}" aria-label="Kivi, paperi, sakset, etusivu">K<span>/</span>P<span>/</span>S</a>
+        <span class="topbar-note">Kierrospeli</span>
+    </header>
+
+    <main class="layout">
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">Kolme merkkiä. Yksi voittaja.</p>
+            <h1 id="page-title">Kivi.<br>Paperi.<br><span>Sakset.</span></h1>
+            <div class="intro-rule"></div>
+            <p class="intro-caption">Peli alkaa tästä.</p>
+        </section>
+
+        <section class="play-area" aria-label="Peli">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <p class="message message-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if not peli %}
+                <div class="section-heading">
+                    <span class="section-index">01</span>
+                    <h2>Valitse pelimuoto</h2>
+                </div>
+                <div class="mode-list">
+                    {% for tunnus, nimi in pelimuodot.items() %}
+                        <form action="{{ url_for('aloita') }}" method="post" class="mode-form">
+                            <input type="hidden" name="pelimuoto" value="{{ tunnus }}">
+                            <button class="mode-choice" type="submit">
+                                <span class="mode-code">{{ tunnus|upper }}</span>
+                                <span class="mode-name">{{ nimi }}</span>
+                                <span class="mode-mark" aria-hidden="true">+</span>
+                            </button>
+                        </form>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="game-heading">
+                    <div>
+                        <p class="eyebrow">Pelimuoto</p>
+                        <h2>{{ peli.pelimuodon_nimi }}</h2>
+                    </div>
+                    {% if peli.paattynyt %}
+                        <span class="round-count">Peli päättynyt</span>
+                    {% else %}
+                        <span class="round-count">Kierros {{ peli.pisteet.eka + peli.pisteet.toka + peli.pisteet.tasapelit + 1 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="scoreboard" aria-label="Pelitilanne">
+                    <div class="score-player">
+                        <span class="score-label">{{ 'Pelaaja 1' if peli.pelimuoto == 'a' else 'Sinä' }}</span>
+                        <strong>{{ peli.pisteet.eka }}</strong>
+                    </div>
+                    <div class="score-divider" aria-hidden="true">:</div>
+                    <div class="score-player score-player-right">
+                        <span class="score-label">
+                            {% if peli.pelimuoto == 'a' %}Pelaaja 2
+                            {% elif peli.pelimuoto == 'b' %}Tekoäly
+                            {% else %}Parannettu tekoäly{% endif %}
+                        </span>
+                        <strong>{{ peli.pisteet.toka }}</strong>
+                    </div>
+                    <div class="draw-count"><span>Tasapelit</span><strong>{{ peli.pisteet.tasapelit }}</strong></div>
+                </div>
+
+                {% if peli.viimeisin_kierros %}
+                    <div class="round-result" aria-live="polite">
+                        <div class="result-moves">
+                            <span>{{ {'k': 'Kivi', 'p': 'Paperi', 's': 'Sakset'}[peli.viimeisin_kierros.eka_siirto] }}</span>
+                            <span class="result-versus">vs</span>
+                            <span>{{ {'k': 'Kivi', 'p': 'Paperi', 's': 'Sakset'}[peli.viimeisin_kierros.toka_siirto] }}</span>
+                        </div>
+                        <p class="result-label">
+                            {% if peli.viimeisin_kierros.tulos == 'tasapeli' %}Tasapeli
+                            {% elif peli.viimeisin_kierros.tulos == 'eka' and peli.pelimuoto == 'a' %}Pelaaja 1 voittaa kierroksen
+                            {% elif peli.viimeisin_kierros.tulos == 'toka' and peli.pelimuoto == 'a' %}Pelaaja 2 voittaa kierroksen
+                            {% elif peli.viimeisin_kierros.tulos == 'eka' %}Sinä voitat kierroksen
+                            {% else %}Vastustaja voittaa kierroksen{% endif %}
+                        </p>
+                    </div>
+                {% endif %}
+
+                {% if peli.paattynyt %}
+                    <div class="match-result" role="status" aria-live="polite">
+                        <span>Ottelu päättyi viidenteen voittoon</span>
+                        <strong>
+                            {% if peli.voittaja == 'eka' and peli.pelimuoto == 'a' %}Pelaaja 1 voitti ottelun
+                            {% elif peli.voittaja == 'toka' and peli.pelimuoto == 'a' %}Pelaaja 2 voitti ottelun
+                            {% elif peli.voittaja == 'eka' %}Sinä voitit ottelun
+                            {% else %}Vastustaja voitti ottelun{% endif %}
+                        </strong>
+                    </div>
+                {% else %}
+                    <form action="{{ url_for('pelaa_kierros') }}" method="post" class="round-form">
+                        <fieldset>
+                            <legend>{{ 'Pelaaja 1' if peli.pelimuoto == 'a' else 'Sinun siirtosi' }}</legend>
+                            <div class="move-options">
+                                <label class="move-choice move-rock">
+                                    <input type="radio" name="eka_siirto" value="k" required>
+                                    <span class="move-mark" aria-hidden="true">K</span><span>Kivi</span>
+                                </label>
+                                <label class="move-choice move-paper">
+                                    <input type="radio" name="eka_siirto" value="p" required>
+                                    <span class="move-mark" aria-hidden="true">P</span><span>Paperi</span>
+                                </label>
+                                <label class="move-choice move-scissors">
+                                    <input type="radio" name="eka_siirto" value="s" required>
+                                    <span class="move-mark" aria-hidden="true">S</span><span>Sakset</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        {% if peli.pelimuoto == 'a' %}
+                            <fieldset>
+                                <legend>Pelaaja 2</legend>
+                                <div class="move-options">
+                                    <label class="move-choice move-rock">
+                                        <input type="radio" name="toka_siirto" value="k" required>
+                                        <span class="move-mark" aria-hidden="true">K</span><span>Kivi</span>
+                                    </label>
+                                    <label class="move-choice move-paper">
+                                        <input type="radio" name="toka_siirto" value="p" required>
+                                        <span class="move-mark" aria-hidden="true">P</span><span>Paperi</span>
+                                    </label>
+                                    <label class="move-choice move-scissors">
+                                        <input type="radio" name="toka_siirto" value="s" required>
+                                        <span class="move-mark" aria-hidden="true">S</span><span>Sakset</span>
+                                    </label>
+                                </div>
+                            </fieldset>
+                        {% endif %}
+
+                        <button class="submit-button" type="submit">Pelaa kierros <span aria-hidden="true">&rarr;</span></button>
+                    </form>
+                {% endif %}
+
+                <form action="{{ url_for('nollaa') }}" method="post" class="reset-form">
+                    <button class="reset-button" type="submit">Aloita uusi peli</button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="footer"><span>Kivi / Paperi / Sakset</span><span>k &nbsp; p &nbsp; s</span></footer>
+</body>
+</html>
