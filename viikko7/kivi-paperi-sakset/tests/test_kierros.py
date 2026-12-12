@@ -10,6 +10,12 @@ class TestKierros(unittest.TestCase):
         self.peli = KPSPelaajaVsPelaaja()
         self.tuomari = Tuomari()
 
+    def aseta_tilanne(self, ekan_voittoja, tokan_voittoja):
+        for _ in range(ekan_voittoja):
+            self.peli.kirjaa_kierros("k", "s", self.tuomari)
+        for _ in range(tokan_voittoja):
+            self.peli.kirjaa_kierros("s", "k", self.tuomari)
+
     def test_eka_pelaaja_voittaa(self):
         tulos = self.peli.kirjaa_kierros("k", "s", self.tuomari)
 
@@ -38,25 +44,37 @@ class TestKierros(unittest.TestCase):
         self.assertEqual(self.tuomari.tokan_pisteet, 0)
         self.assertEqual(self.tuomari.tasapelit, 0)
 
-    def test_peli_paattyy_ensimmaisen_pelaajan_viidenteen_voittoon(self):
-        for _ in range(5):
-            self.peli.kirjaa_kierros("k", "s", self.tuomari)
-
+    def test_eka_pelaaja_voittaa_tilanteessa_3_1(self):
+        self.aseta_tilanne(3, 1)
         self.assertEqual(self.peli.voittaja(self.tuomari), "eka")
 
-    def test_peli_paattyy_toisen_pelaajan_viidenteen_voittoon(self):
-        for _ in range(5):
-            self.peli.kirjaa_kierros("s", "k", self.tuomari)
-
+    def test_toka_pelaaja_voittaa_tilanteessa_1_3(self):
+        self.aseta_tilanne(1, 3)
         self.assertEqual(self.peli.voittaja(self.tuomari), "toka")
 
-    def test_komentorivipeli_ei_kysy_siirtoja_viidennen_voiton_jalkeen(self):
-        syotteet = [siirto for _ in range(5) for siirto in ("k", "s")]
+    def test_peli_ei_paaty_ennen_kolmea_voittoa(self):
+        self.aseta_tilanne(2, 0)
+        self.assertIsNone(self.peli.voittaja(self.tuomari))
+
+    def test_peli_ei_paaty_kolmen_voiton_jalkeen_ilman_kahta_johtoa(self):
+        self.aseta_tilanne(3, 2)
+        self.assertIsNone(self.peli.voittaja(self.tuomari))
+
+    def test_peli_ei_paaty_yhden_voiton_johdolla(self):
+        self.aseta_tilanne(4, 3)
+        self.assertIsNone(self.peli.voittaja(self.tuomari))
+
+    def test_peli_paattyy_kun_kolme_voittoa_ja_kahden_johto_tayttyvat(self):
+        self.aseta_tilanne(4, 2)
+        self.assertEqual(self.peli.voittaja(self.tuomari), "eka")
+
+    def test_komentorivipeli_paattyy_kun_johto_on_kaksi_voittoa(self):
+        syotteet = ["k", "s", "k", "s", "s", "k", "k", "s"]
 
         with patch("builtins.input", side_effect=syotteet) as syote, patch("builtins.print"):
             self.peli.pelaa()
 
-        self.assertEqual(syote.call_count, 10)
+        self.assertEqual(syote.call_count, 8)
 
 
 if __name__ == "__main__":

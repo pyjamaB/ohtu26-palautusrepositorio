@@ -58,7 +58,7 @@
 - `KiviPaperiSakset` uses the template-method pattern: `pelaa()` owns the round loop, `_ensimmaisen_siirto()` obtains the first move, and subclasses override `_toisen_siirto()` for the second move.
 - `kirjaa_kierros()` is the shared non-interactive round boundary. It validates both moves and records the result through `Tuomari`; keep browser input handling in the Flask layer.
 - Valid moves are exactly `k`, `p`, and `s`. A move outside those values terminates the active game loop.
-- A match ends as soon as either player reaches five wins. Draws do not count toward the win limit.
+- A match ends once either player has at least three wins and leads by at least two wins. Draws do not count toward the win limit.
 - AI and referee objects are stateful. Keep second-player AI state in the subclass/AI object and keep round scores in `Tuomari`; do not move state management into `luo_peli()` or `index.py`.
 - The game is interactive and currently uses `input()` and `print()` directly, so changes to prompts or loop control affect the console behavior as well as the underlying classes.
 - Reuse the existing game classes and logic when adding features; do not reimplement gameplay rules or the game loop.

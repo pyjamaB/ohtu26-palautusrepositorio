@@ -76,10 +76,16 @@ class TestWebApp(unittest.TestCase):
         self.assertIn("Peli nollattu", vastaus.get_data(as_text=True))
         self.assertIn("Valitse pelimuoto", vastaus.get_data(as_text=True))
 
-    def test_peli_paattyy_viidenteen_voittoon_eika_lisaa_kierroksia(self):
+    def test_peli_paattyy_kolmeen_voittoon_ja_kahden_johtoon(self):
         self.client.post("/aloita", data={"pelimuoto": "a"})
-        for _ in range(5):
+
+        for _ in range(2):
             self.client.post("/kierros", data={"eka_siirto": "k", "toka_siirto": "s"})
+        kesken = self.client.get("/").get_data(as_text=True)
+        self.assertNotIn("Peli päättynyt", kesken)
+
+        self.client.post("/kierros", data={"eka_siirto": "s", "toka_siirto": "k"})
+        self.client.post("/kierros", data={"eka_siirto": "k", "toka_siirto": "s"})
 
         sivu = self.client.get("/").get_data(as_text=True)
         self.assertIn("Peli päättynyt", sivu)
@@ -93,7 +99,23 @@ class TestWebApp(unittest.TestCase):
         )
         sisalto = vastaus.get_data(as_text=True)
         self.assertIn("Peli on jo päättynyt", sisalto)
-        self.assertIn("<strong>5</strong>", sisalto)
+        self.assertIn("<strong>3</strong>", sisalto)
+
+    def test_peli_paattyy_toisen_pelaajan_kolmeen_voittoon_ja_johtoon(self):
+        self.client.post("/aloita", data={"pelimuoto": "a"})
+        for _ in range(2):
+            self.client.post("/kierros", data={"eka_siirto": "s", "toka_siirto": "k"})
+
+        kesken = self.client.get("/").get_data(as_text=True)
+        self.assertNotIn("Peli päättynyt", kesken)
+
+        self.client.post("/kierros", data={"eka_siirto": "k", "toka_siirto": "s"})
+        self.client.post("/kierros", data={"eka_siirto": "s", "toka_siirto": "k"})
+
+        sivu = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Peli päättynyt", sivu)
+        self.assertIn("Pelaaja 2 voitti ottelun", sivu)
+        self.assertNotIn("Pelaa kierros", sivu)
 
     def test_tuntematonta_pelimuotoa_ei_aloiteta(self):
         vastaus = self.client.post("/aloita", data={"pelimuoto": "x"}, follow_redirects=True)

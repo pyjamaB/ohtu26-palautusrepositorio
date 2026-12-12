@@ -17,22 +17,30 @@ Kaksinpeli kirjaa kierroksen
     ${status}=    Last Response Status
     Should Be Equal As Integers    ${status}    200
 
-Peli paattyy pelaaja 1:n viidenteen voittoon
+Peli jatkuu kahden voiton jalkeen ja paattyy pelaajan 1 tilanteessa 3-1
     Start Game    a
-    FOR    ${index}    IN RANGE    5
+    FOR    ${index}    IN RANGE    2
         ${page}=    Play Round    k    s
     END
+    Should Contain    ${page}    Kierros 3
+    Should Not Contain    ${page}    Peli päättynyt
+    Play Round    s    k
+    ${page}=    Play Round    k    s
     Should Contain    ${page}    Pelaaja 1 voitti ottelun
     Should Not Contain    ${page}    Pelaa kierros
     ${page}=    Play Round    k    s
     Should Contain    ${page}    Peli on jo päättynyt
-    Should Contain    ${page}    <strong>5</strong>
+    Should Contain    ${page}    <strong>3</strong>
 
-Peli paattyy pelaaja 2:n viidenteen voittoon
+Peli paattyy pelaajan 2 tilanteessa 1-3
     Start Game    a
-    FOR    ${index}    IN RANGE    5
+    FOR    ${index}    IN RANGE    2
         ${page}=    Play Round    s    k
     END
+    Should Contain    ${page}    Kierros 3
+    Should Not Contain    ${page}    Peli päättynyt
+    Play Round    k    s
+    ${page}=    Play Round    s    k
     Should Contain    ${page}    Pelaaja 2 voitti ottelun
     Should Not Contain    ${page}    Pelaa kierros
 

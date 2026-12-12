@@ -17,7 +17,7 @@ class KiviPaperiSakset:
             voittaja = self.voittaja(tuomari)
             if voittaja is not None:
                 nimi = "Ensimmäinen" if voittaja == "eka" else "Toinen"
-                print(f"{nimi} pelaaja voitti viidellä voitolla!")
+                print(f"{nimi} pelaaja voitti ottelun kahden voiton johdolla!")
                 break
 
             ekan_siirto = self._ensimmaisen_siirto()
@@ -46,9 +46,9 @@ class KiviPaperiSakset:
             return "toka"
 
     def voittaja(self, tuomari):
-        if tuomari.ekan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= self.VOITTOON_TARVITTAVAERO:
+        if tuomari.ekan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= self.VOITTOON_TARVITTAVA_ERO:
             return "eka"
-        if tuomari.tokan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= self.VOITTOON_TARVITTAVAERO:
+        if tuomari.tokan_pisteet >= self.VOITTOON_TARVITTAVAT_PISTEET and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= self.VOITTOON_TARVITTAVA_ERO:
             return "toka"
         return None
 
